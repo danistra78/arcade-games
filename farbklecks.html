@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WIZBALL</title>
+    <title>FARBKLECKS</title>
     <style>
         body {
             margin: 0;
@@ -25,6 +25,10 @@
         }
 
         canvas {
+            /* passt sich kleinen Bildschirmen an, Spiellogik bleibt bei 800 Pixel Breite */
+            width: min(800px, calc(100vw - 16px), calc((100vh - 16px) * 4 / 3));
+            width: min(800px, calc(100vw - 16px), calc((100dvh - 16px) * 4 / 3));
+            height: auto;
             display: block;
             background-color: var(--t-bg, #000);
         }
@@ -98,6 +102,11 @@
         .hidden {
             display: none !important;
         }
+            /* schmale Bildschirme: Anzeige verkleinern, damit sie nicht ueberlappt */
+        @media (max-width: 600px) {
+            #ui-layer { padding: 6px 8px; }
+            #ui-layer, #ui-layer * { font-size: 11px !important; }
+        }
     </style>
 </head>
 <body>
@@ -111,7 +120,7 @@
             <div>HIGHSCORE: <span id="highscoreEl">0</span></div>
         </div>
         <div id="start-screen">
-            <h1>WIZBALL</h1>
+            <h1>FARBKLECKS</h1>
             <p>Steuerung: Pfeiltasten / WASD zum Fliegen</p>
             <p>Leertaste: Farbe verspritzen</p>
             <p>Färbe die Welt ein, weiche Gegnern aus und schiess sie ab!</p>
@@ -455,11 +464,13 @@
                     const centerY = r * CELL + CELL / 2;
                     const dist = Math.hypot(centerX - cx, centerY - cy);
                     if (dist <= radius) {
-                        if (grid[r][c] === null) state.coloredCount++;
-                        if (grid[r][c] !== state.paintIndex) {
-                            grid[r][c] = state.paintIndex;
+                        // Punkte nur fuers erste Einfaerben; Umfaerben ist reine Optik,
+                        // sonst liesse sich durch Farbwechsel endlos punkten.
+                        if (grid[r][c] === null) {
+                            state.coloredCount++;
                             state.score += 2;
                         }
+                        grid[r][c] = state.paintIndex;
                     }
                 }
             }
@@ -670,7 +681,8 @@
 
             state.enemySpawnTimer -= dt;
             if (state.enemySpawnTimer <= 0) {
-                spawnEnemy();
+                // Obergrenze je Level, damit der Bildschirm nicht volllaeuft
+                if (enemies.length < Math.min(12, 4 + state.level * 2)) spawnEnemy();
                 state.enemySpawnTimer = Math.max(0.8, 2.2 - state.level * 0.15) * (0.7 + Math.random() * 0.6);
             }
             enemies.forEach(e => e.update(dt));
@@ -744,6 +756,7 @@
             state.keys[e.key.toLowerCase()] = true;
             if (e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault();
         });
+        GameCore.releaseKeysOnBlur(() => state.keys);
         window.addEventListener('keyup', e => {
             state.keys[e.key] = false;
             state.keys[e.key.toLowerCase()] = false;

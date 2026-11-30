@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ASTEROIDS</title>
+    <title>STEINSCHLAG</title>
     <style>
         body {
             margin: 0;
@@ -25,6 +25,10 @@
         }
 
         canvas {
+            /* passt sich kleinen Bildschirmen an, Spiellogik bleibt bei 800 Pixel Breite */
+            width: min(800px, calc(100vw - 16px), calc((100vh - 16px) * 4 / 3));
+            width: min(800px, calc(100vw - 16px), calc((100dvh - 16px) * 4 / 3));
+            height: auto;
             display: block;
             background-color: var(--t-bg, #000);
         }
@@ -100,6 +104,11 @@
         .hidden {
             display: none !important;
         }
+            /* schmale Bildschirme: Anzeige verkleinern, damit sie nicht ueberlappt */
+        @media (max-width: 600px) {
+            #ui-layer { padding: 6px 8px; }
+            #ui-layer, #ui-layer * { font-size: 11px !important; }
+        }
     </style>
 </head>
 <body>
@@ -114,7 +123,7 @@
     </div>
 
     <div id="start-screen">
-        <h1>ASTEROIDS</h1>
+        <h1>STEINSCHLAG</h1>
         <p>Steuerung: Pfeiltasten / WASD</p>
         <p>Schießen: Leertaste</p>
         <button id="start-btn">Spiel Starten</button>
@@ -131,7 +140,7 @@
 <script src="shared/theme.js"></script>
 <script>
 /**
- * ASTEROIDS GAME ENGINE
+ * STEINSCHLAG GAME ENGINE
  * Single File Implementation - CORRECTED VERSION
  */
 
@@ -563,6 +572,7 @@ window.addEventListener('keydown', e => {
     if (e.key === " " && gameRunning) keys[" "] = true;
 });
 
+GameCore.releaseKeysOnBlur(() => keys);
 window.addEventListener('keyup', e => {
     const key = e.key === ' ' ? ' ' : e.key.toLowerCase();
     if (keys.hasOwnProperty(key)) keys[key] = false;

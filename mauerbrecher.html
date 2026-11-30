@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BREAKOUT</title>
+    <title>MAUERBRECHER</title>
     <style>
         :root {
             --bg-color: var(--t-bg, #050505);
@@ -35,6 +35,10 @@
         }
 
         canvas {
+            /* passt sich kleinen Bildschirmen an, Spiellogik bleibt bei 800 Pixel Breite */
+            width: min(800px, calc(100vw - 16px), calc((100vh - 16px) * 4 / 3));
+            width: min(800px, calc(100vw - 16px), calc((100dvh - 16px) * 4 / 3));
+            height: auto;
             display: block;
             background-color: #0a0a0a;
         }
@@ -122,6 +126,11 @@
             font-size: 14px;
             color: #666;
         }
+            /* schmale Bildschirme: Anzeige verkleinern, damit sie nicht ueberlappt */
+        @media (max-width: 600px) {
+            #ui-layer { padding: 6px 8px; }
+            #ui-layer, #ui-layer * { font-size: 11px !important; }
+        }
     </style>
 </head>
 <body>
@@ -141,7 +150,7 @@
     </div>
 
     <div id="overlay">
-        <h1>BREAKOUT</h1>
+        <h1>MAUERBRECHER</h1>
         <p id="statusText">Bereit zum Spielen?</p>
         <button id="startBtn">Spiel Starten</button>
         <div class="controls-hint">
@@ -154,7 +163,7 @@
 <script src="shared/theme.js"></script>
 <script>
 /**
- * BREAKOUT - Single File Implementation
+ * MAUERBRECHER - Single File Implementation
  * Features: Physics, Levels, PowerUps, Particles, themebares Design
  */
 
@@ -345,11 +354,13 @@ class Game {
                 this.shootLaser();
             }
         });
+        GameCore.releaseKeysOnBlur(() => this.keys);
         window.addEventListener('keyup', e => this.keys[e.code] = false);
         
         this.canvas.addEventListener('mousemove', e => {
             const rect = this.canvas.getBoundingClientRect();
-            this.mouseX = e.clientX - rect.left;
+            // in Leinwand-Koordinaten umrechnen, auch wenn die Leinwand skaliert angezeigt wird
+            this.mouseX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
             this.useMouse = true;
         });
     }

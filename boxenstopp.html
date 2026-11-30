@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PITSTOP</title>
+    <title>BOXENSTOPP</title>
     <style>
         body {
             margin: 0;
@@ -25,6 +25,10 @@
         }
 
         canvas {
+            /* passt sich kleinen Bildschirmen an, Spiellogik bleibt bei 800 Pixel Breite */
+            width: min(800px, calc(100vw - 16px), calc((100vh - 16px) * 4 / 3));
+            width: min(800px, calc(100vw - 16px), calc((100dvh - 16px) * 4 / 3));
+            height: auto;
             display: block;
             background-color: var(--t-bg, #000);
         }
@@ -102,6 +106,11 @@
         .hidden {
             display: none !important;
         }
+            /* schmale Bildschirme: Anzeige verkleinern, damit sie nicht ueberlappt */
+        @media (max-width: 600px) {
+            #ui-layer { padding: 6px 8px; }
+            #ui-layer, #ui-layer * { font-size: 11px !important; }
+        }
     </style>
 </head>
 <body>
@@ -122,7 +131,7 @@
             </div>
         </div>
         <div id="start-screen">
-            <h1>PITSTOP</h1>
+            <h1>BOXENSTOPP</h1>
             <p>Steuerung: Pfeiltasten / WASD</p>
             <p>Hoch: Gas | Runter: Bremse | Links/Rechts: Lenken</p>
             <p>Sprit &amp; Reifen im Auge behalten – rechts abseits der Strecke liegt die Box!</p>
@@ -282,7 +291,9 @@
                 const centerHere = roadCenterX(worldHere);
                 const relX = this.x - centerHere;
                 const pitZoneActive = inPitZone(worldHere);
-                const inPitLane = pitZoneActive && relX > roadHalf && relX <= roadHalf + CONFIG.pitExtraWidth;
+                // gleiche Breite wie gezeichnet (pitExtraWidth * t auf der Spielerzeile)
+                const pitWidth = CONFIG.pitExtraWidth * CONFIG.playerRowT;
+                const inPitLane = pitZoneActive && relX > roadHalf && relX <= roadHalf + pitWidth;
                 const onRoad = Math.abs(relX) <= roadHalf || inPitLane;
 
                 if (state.pitPhase === 'none' && inPitLane && this.speed > 15) {
@@ -291,7 +302,7 @@
 
                 if (state.pitPhase === 'braking') {
                     this.speed = Math.max(0, this.speed - 520 * dt);
-                    const targetX = centerHere + roadHalf + CONFIG.pitExtraWidth / 2;
+                    const targetX = Math.min(CANVAS_WIDTH - 30, centerHere + roadHalf + pitWidth / 2);
                     this.x += (targetX - this.x) * Math.min(1, dt * 3);
                     if (this.speed <= 2) {
                         this.speed = 0;
@@ -381,8 +392,8 @@
                 this.baseSpeed = (300 + Math.random() * 160) * (1 + (state.raceNum - 1) * 0.08);
                 this.passed = false;
             }
-            respawnAhead() {
-                this.distOffset = 550 + Math.random() * 550;
+            respawnAhead(minOffset = 550) {
+                this.distOffset = minOffset + Math.random() * 550;
                 this.lane = [-70, 0, 70][Math.floor(Math.random() * 3)];
                 this.color = COLORS.opponents[Math.floor(Math.random() * COLORS.opponents.length)];
                 this.baseSpeed = (300 + Math.random() * 160) * (1 + (state.raceNum - 1) * 0.08);
@@ -394,12 +405,18 @@
                     this.respawnAhead();
                     return;
                 }
-                if (!this.passed && this.distOffset < -20) {
+                // weit vorausgefahren: knapp hinter dem Horizont neu einsetzen, sonst leert sich die Strecke
+                if (this.distOffset > CONFIG.lookaheadMax + 600) {
+                    this.respawnAhead(CONFIG.lookaheadMax + 50);
+                    return;
+                }
+                // ueberholt, sobald der Gegner hinter der Spielerzeile liegt
+                if (!this.passed && this.distOffset < CONFIG.playerLookahead - CONFIG.collisionDistThreshold) {
                     this.passed = true;
                     state.score += 100;
                 }
 
-                if (Math.abs(this.distOffset) < CONFIG.collisionDistThreshold && state.pitPhase === 'none') {
+                if (Math.abs(this.distOffset - CONFIG.playerLookahead) < CONFIG.collisionDistThreshold && state.pitPhase === 'none') {
                     const worldY = state.dist + this.distOffset;
                     const screenX = roadCenterX(worldY) + this.lane;
                     if (Math.abs(player.x - screenX) < CONFIG.carW) {
@@ -534,12 +551,11 @@
 
             state.score += player.speed * dt * 0.04;
 
-            if (state.pitPhase === 'none') {
-                state.lapTimer -= dt;
-                if (state.lapTimer <= 0) {
-                    triggerGameOver();
-                    return;
-                }
+            // Die Rundenzeit laeuft auch waehrend des Boxenstopps: der Stopp soll Zeit kosten.
+            state.lapTimer -= dt;
+            if (state.lapTimer <= 0) {
+                triggerGameOver();
+                return;
             }
 
             checkLap();
@@ -619,6 +635,7 @@
             state.keys[e.key.toLowerCase()] = true;
             if (e.key.startsWith('Arrow')) e.preventDefault();
         });
+        GameCore.releaseKeysOnBlur(() => state.keys);
         window.addEventListener('keyup', e => {
             state.keys[e.key] = false;
             state.keys[e.key.toLowerCase()] = false;

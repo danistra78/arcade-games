@@ -5,14 +5,20 @@
 (function (global) {
     'use strict';
 
+    // localStorage kann fehlen oder gesperrt sein (privater Modus, Cookies blockiert):
+    // dann ohne gespeicherten Highscore weiterspielen statt abzustuerzen.
     function loadHighscore(key) {
-        return parseInt(localStorage.getItem(key), 10) || 0;
+        try {
+            return parseInt(localStorage.getItem(key), 10) || 0;
+        } catch (e) {
+            return 0;
+        }
     }
 
     function saveHighscore(key, score) {
         const current = loadHighscore(key);
         if (score > current) {
-            localStorage.setItem(key, score);
+            try { localStorage.setItem(key, score); } catch (e) { /* ohne Speicher */ }
             return score;
         }
         return current;
@@ -118,7 +124,21 @@
         };
     }
 
+    // Tasten loslassen, wenn das Fenster den Fokus verliert (Alt+Tab, Tabwechsel):
+    // sonst kommt kein keyup und die Figur faehrt endlos weiter.
+    function releaseKeysOnBlur(getKeys) {
+        const release = () => {
+            const keys = getKeys();
+            for (const k in keys) keys[k] = false;
+        };
+        window.addEventListener('blur', release);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) release();
+        });
+    }
+
     global.GameCore = {
+        releaseKeysOnBlur,
         loadHighscore,
         saveHighscore,
         Particle,

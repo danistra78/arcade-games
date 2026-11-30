@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Space Invaders - Expert Edition</title>
+    <title>STERNENWACHT</title>
     <style>
         body {
             margin: 0;
@@ -25,6 +25,10 @@
         }
 
         canvas {
+            /* passt sich kleinen Bildschirmen an, Spiellogik bleibt bei 800 Pixel Breite */
+            width: min(800px, calc(100vw - 16px), calc((100vh - 16px) * 4 / 3));
+            width: min(800px, calc(100vw - 16px), calc((100dvh - 16px) * 4 / 3));
+            height: auto;
             display: block;
             background-color: var(--t-bg, #000);
         }
@@ -94,6 +98,11 @@
         .hidden {
             display: none !important;
         }
+            /* schmale Bildschirme: Anzeige verkleinern, damit sie nicht ueberlappt */
+        @media (max-width: 600px) {
+            #ui-layer { padding: 6px 8px; }
+            #ui-layer, #ui-layer * { font-size: 11px !important; }
+        }
     </style>
 </head>
 <body>
@@ -106,7 +115,7 @@
             <div class="ui-text">HIGHSCORE: <span id="highscoreEl">0</span></div>
         </div>
         <div id="start-screen">
-            <h1>SPACE INVADERS</h1>
+            <h1>STERNENWACHT</h1>
             <p>Steuerung: Pfeiltasten / WASD | Schießen: Leertaste</p>
             <button id="startBtn">SPIEL STARTEN</button>
         </div>
@@ -354,6 +363,7 @@
         }
 
         window.addEventListener('keydown', e => state.keys[e.key] = true);
+        GameCore.releaseKeysOnBlur(() => state.keys);
         window.addEventListener('keyup', e => state.keys[e.key] = false);
         document.getElementById('startBtn').addEventListener('click', initGame);
         document.getElementById('restartBtn').addEventListener('click', initGame);
