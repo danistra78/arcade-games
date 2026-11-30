@@ -22,7 +22,7 @@
             label: 'Monochrom',
             bg: '#0a0f08', bg2: '#131f10',
             primary: '#8fbc4f', secondary: '#4a6b2a', accent: '#c9e08a',
-            good: '#a8d15f', warn: '#3f5a24',
+            good: '#a8d15f', warn: '#f2ff8c',
             text: '#d9e8c0', border: '#2b3a20',
             glow: true, outline: false,
             pieces: ['#c9e08a', '#a8d15f', '#8fbc4f', '#6f9a3c', '#587c30', '#4a6b2a', '#3f5a24']
@@ -48,7 +48,8 @@
     };
 
     function getStoredTheme() {
-        const t = localStorage.getItem(STORAGE_KEY);
+        let t = null;
+        try { t = localStorage.getItem(STORAGE_KEY); } catch (e) { /* ohne Speicher: Standard */ }
         return THEMES[t] ? t : 'neon';
     }
 
@@ -71,7 +72,7 @@
 
     function setTheme(themeName) {
         if (!THEMES[themeName]) themeName = 'neon';
-        localStorage.setItem(STORAGE_KEY, themeName);
+        try { localStorage.setItem(STORAGE_KEY, themeName); } catch (e) { /* ohne Speicher */ }
         applyCssVars(themeName);
         const palette = THEMES[themeName];
         listeners.forEach(fn => fn(palette, themeName));
