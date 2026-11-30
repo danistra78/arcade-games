@@ -124,7 +124,21 @@
         };
     }
 
+    // Tasten loslassen, wenn das Fenster den Fokus verliert (Alt+Tab, Tabwechsel):
+    // sonst kommt kein keyup und die Figur faehrt endlos weiter.
+    function releaseKeysOnBlur(getKeys) {
+        const release = () => {
+            const keys = getKeys();
+            for (const k in keys) keys[k] = false;
+        };
+        window.addEventListener('blur', release);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) release();
+        });
+    }
+
     global.GameCore = {
+        releaseKeysOnBlur,
         loadHighscore,
         saveHighscore,
         Particle,

@@ -619,6 +619,7 @@
             state.keys[e.key.toLowerCase()] = true;
             if (e.key.startsWith('Arrow')) e.preventDefault();
         });
+        GameCore.releaseKeysOnBlur(() => state.keys);
         window.addEventListener('keyup', e => {
             state.keys[e.key] = false;
             state.keys[e.key.toLowerCase()] = false;

@@ -144,6 +144,7 @@
             if (e.key in keys) keys[e.key] = true;
         });
 
+        GameCore.releaseKeysOnBlur(() => keys);
         window.addEventListener("keyup", (e) => {
             if (e.key in keys) keys[e.key] = false;
         });

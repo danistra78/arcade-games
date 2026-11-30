@@ -354,6 +354,7 @@
         }
 
         window.addEventListener('keydown', e => state.keys[e.key] = true);
+        GameCore.releaseKeysOnBlur(() => state.keys);
         window.addEventListener('keyup', e => state.keys[e.key] = false);
         document.getElementById('startBtn').addEventListener('click', initGame);
         document.getElementById('restartBtn').addEventListener('click', initGame);

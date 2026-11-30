@@ -345,6 +345,7 @@ class Game {
                 this.shootLaser();
             }
         });
+        GameCore.releaseKeysOnBlur(() => this.keys);
         window.addEventListener('keyup', e => this.keys[e.code] = false);
         
         this.canvas.addEventListener('mousemove', e => {

@@ -563,6 +563,7 @@ window.addEventListener('keydown', e => {
     if (e.key === " " && gameRunning) keys[" "] = true;
 });
 
+GameCore.releaseKeysOnBlur(() => keys);
 window.addEventListener('keyup', e => {
     const key = e.key === ' ' ? ' ' : e.key.toLowerCase();
     if (keys.hasOwnProperty(key)) keys[key] = false;
