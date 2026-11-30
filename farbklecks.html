@@ -455,11 +455,13 @@
                     const centerY = r * CELL + CELL / 2;
                     const dist = Math.hypot(centerX - cx, centerY - cy);
                     if (dist <= radius) {
-                        if (grid[r][c] === null) state.coloredCount++;
-                        if (grid[r][c] !== state.paintIndex) {
-                            grid[r][c] = state.paintIndex;
+                        // Punkte nur fuers erste Einfaerben; Umfaerben ist reine Optik,
+                        // sonst liesse sich durch Farbwechsel endlos punkten.
+                        if (grid[r][c] === null) {
+                            state.coloredCount++;
                             state.score += 2;
                         }
+                        grid[r][c] = state.paintIndex;
                     }
                 }
             }
@@ -670,7 +672,8 @@
 
             state.enemySpawnTimer -= dt;
             if (state.enemySpawnTimer <= 0) {
-                spawnEnemy();
+                // Obergrenze je Level, damit der Bildschirm nicht volllaeuft
+                if (enemies.length < Math.min(12, 4 + state.level * 2)) spawnEnemy();
                 state.enemySpawnTimer = Math.max(0.8, 2.2 - state.level * 0.15) * (0.7 + Math.random() * 0.6);
             }
             enemies.forEach(e => e.update(dt));
