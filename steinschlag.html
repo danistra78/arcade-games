@@ -25,6 +25,10 @@
         }
 
         canvas {
+            /* passt sich kleinen Bildschirmen an, Spiellogik bleibt bei 800 Pixel Breite */
+            width: min(800px, calc(100vw - 16px), calc((100vh - 16px) * 4 / 3));
+            width: min(800px, calc(100vw - 16px), calc((100dvh - 16px) * 4 / 3));
+            height: auto;
             display: block;
             background-color: var(--t-bg, #000);
         }
@@ -99,6 +103,11 @@
 
         .hidden {
             display: none !important;
+        }
+            /* schmale Bildschirme: Anzeige verkleinern, damit sie nicht ueberlappt */
+        @media (max-width: 600px) {
+            #ui-layer { padding: 6px 8px; }
+            #ui-layer, #ui-layer * { font-size: 11px !important; }
         }
     </style>
 </head>
