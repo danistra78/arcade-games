@@ -38,15 +38,18 @@
         }
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 25px;
+            /* 2 Reihen zu 3 Kacheln, auf schmalen Bildschirmen 3 Reihen zu 2 */
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
             width: 100%;
             max-width: 1000px;
         }
         .game-card {
             background: rgba(17, 17, 17, 0.8);
             border: 2px solid var(--neon-pink);
-            padding: 30px 20px;
+            padding: 40px 20px;
+            min-height: 200px;
+            box-sizing: border-box;
             text-align: center;
             text-decoration: none;
             color: #fff;
@@ -55,8 +58,14 @@
             position: relative;
             overflow: hidden;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
+            gap: 16px;
+        }
+        .game-card .emoji {
+            font-size: 4rem;
+            line-height: 1;
         }
         .game-card:hover {
             transform: translateY(-5px);
@@ -66,9 +75,16 @@
         }
         .game-card h2 {
             margin: 0;
-            font-size: 1.2rem;
+            font-size: 1.6rem;
             text-transform: uppercase;
             letter-spacing: 1px;
+        }
+        @media (max-width: 700px) {
+            body { padding: 30px 16px; }
+            .grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+            .game-card { min-height: 150px; padding: 24px 10px; }
+            .game-card .emoji { font-size: 3rem; }
+            .game-card h2 { font-size: 1.1rem; }
         }
         .footer {
             margin-top: 60px;
@@ -82,21 +98,27 @@
     <h1>ARCADE</h1>
     <div class="grid">
         <a href="ballwechsel.html" class="game-card">
+            <span class="emoji" aria-hidden="true">🏓</span>
             <h2>Ballwechsel</h2>
         </a>
         <a href="boxenstopp.html" class="game-card">
+            <span class="emoji" aria-hidden="true">🏎️</span>
             <h2>Boxenstopp</h2>
         </a>
         <a href="farbklecks.html" class="game-card">
+            <span class="emoji" aria-hidden="true">🎨</span>
             <h2>Farbklecks</h2>
         </a>
         <a href="mauerbrecher.html" class="game-card">
+            <span class="emoji" aria-hidden="true">🧱</span>
             <h2>Mauerbrecher</h2>
         </a>
         <a href="steinschlag.html" class="game-card">
+            <span class="emoji" aria-hidden="true">☄️</span>
             <h2>Steinschlag</h2>
         </a>
         <a href="sternenwacht.html" class="game-card">
+            <span class="emoji" aria-hidden="true">🛸</span>
             <h2>Sternenwacht</h2>
         </a>
     </div>
